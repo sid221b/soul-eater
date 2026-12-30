@@ -28,6 +28,7 @@ To deploy, upload `out/` to any static host. The site expects to be served from 
 - `/`: landing page with links to every game
 - `/games/neon-dodge/`: Neon Dodge
 - `/games/ghost-race/`: Ghost Race
+- `/games/pocket-dungeon/`: Pocket Dungeon
 
 To add a game, create `src/app/games/<slug>/page.tsx` and add an entry to `src/games/registry.ts`.
 
@@ -42,6 +43,24 @@ From level 11 onward, each finish unlocks another course. Its number seeds the l
 The game simulates at 120 Hz. It records a pose every four ticks plus the finish, and interpolates the best run against the same clock. Pauses and countdowns do not advance either runner. Ghosts never interact with the world.
 
 `ghost-race:v1` in localStorage holds unlocks, star records, runner color, personal bests, ghost visibility, sound and compatible best-run trajectories. All ten campaign records are retained. Infinite mode keeps the highest unlocked level and offers the five most recently unlocked completed courses for replay. A run over two minutes can still set a best time but won't store a replay. Saves are capped at 1,200,000 characters; if storage is tight the game retries without ghosts. Unfinished attempts aren't restored.
+
+## Pocket Dungeon
+
+A turn-based crawl through five 9×9 floors. Take the key, then step through the gate. Move or attack with the arrow keys or WASD, wait with Space or `.`, drink a potion with Q, use a charm with E, and cycle through enemies with I. Everything except enemy cycling also has an on-screen button, and tapping the board inspects a tile.
+
+Each valid action gives every enemy one turn, in a fixed order. Walls, the locked gate and unusable items cost no turn. The Mending Charm is deliberately free. Combat has no dice, so the damage shown on the board is exactly what will happen.
+
+| Enemy | Health | Damage | Behavior |
+| --- | --- | --- | --- |
+| Slime | 3 | 1 | Acts every other turn |
+| Skeleton | 5 | 3 | Follows the shortest path every turn |
+| Sentinel | 6 | 4 | Never moves, strikes the four tiles beside it |
+
+`floors.ts` holds eight authored rooms. A seed rotates or mirrors each one, toggles its optional walls and places everything in it. `problems()` rejects a layout unless all of its floor is connected, nothing overlaps, enemies start a fair distance away, and the key and gate can be reached without passing beside a sentinel. `rules.ts` is pure and has no DOM access. It also names the sound for each thing that happens in a turn, and `sound.ts` synthesizes them with Web Audio, so there are no audio files. Tuning values are in `model.ts`, `stats()` and the roster in `floors.ts`.
+
+The board is a real 3D scene drawn with WebGL 2 and no libraries, in `scene/`. `sculpt.ts` builds every model from simple solids, `renderer.ts` draws them with a shadowed sun, point lights and glowing sprites, and `stage.ts` animates from one saved state to the next. The scene only watches the rules and never affects them, so input is never held up by an animation. Labels are HTML placed over the canvas. Browsers without WebGL 2, or that lose it mid-run, get the flat board in `Board.tsx`. With reduced motion on, the scene is drawn only when something changes. `diorama.webp` on the landing page is a screenshot of the title screen, so retake it if the models change.
+
+`pocket-dungeon:v1` in localStorage is written after every action. It holds the full run plus wins, the best gem haul, the sound setting and whether the tutorial has been seen. A run that fails validation is dropped with a notice, and the records are kept. Finished runs are cleared.
 
 ## Neon Dodge
 

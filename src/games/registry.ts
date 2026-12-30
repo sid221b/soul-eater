@@ -40,4 +40,12 @@ export const GAMES: GameEntry[] = [
       "Pair neighboring plants to grow a tiny garden. Complete goals and fill your plant book before you run out of space.",
     facts: ["8 plants to discover", "One-step undo", "Keyboard or touch"],
   },
+  {
+    slug: "pocket-dungeon",
+    href: "/games/pocket-dungeon/",
+    title: "Pocket Dungeon",
+    summary:
+      "Find the key, reach the gate and stay one step ahead of what lives there. Every move you make gives the enemies a turn too.",
+    facts: ["5 floors, new layouts every run", "Saves after every turn", "Keyboard or touch"],
+  },
 ];

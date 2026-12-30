@@ -5,6 +5,7 @@ import { GhostRacePreview } from "@/games/ghost-race/Preview";
 import { LaserLabPreview } from "@/games/laser-lab/Preview";
 import { MergeGardenPreview } from "@/games/merge-garden/Preview";
 import { NeonDodgePreview } from "@/games/neon-dodge/ui/NeonDodgePreview";
+import { DungeonPreview } from "@/games/pocket-dungeon/Preview";
 import { PersonalBest } from "@/games/neon-dodge/ui/PersonalBest";
 import flight from "@/games/neon-dodge/ui/flight.module.css";
 import styles from "./landing.module.css";
@@ -15,10 +16,12 @@ const EXTRAS: Record<string, { preview: React.ReactNode; best?: React.ReactNode 
   "ghost-race": { preview: <GhostRacePreview /> },
   "laser-lab": { preview: <LaserLabPreview /> },
   "merge-garden": { preview: <MergeGardenPreview /> },
+  "pocket-dungeon": { preview: <DungeonPreview /> },
 };
 
 export default function HomePage() {
   const featured = GAMES.find((game) => game.slug === "neon-dodge")!;
+  
   return (
     <main className={styles.page}>
       <LetterField lines={["Got three", "minutes?"]}>
