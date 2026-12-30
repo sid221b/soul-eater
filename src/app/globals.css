@@ -1,0 +1,16 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: #dfe6f3;
+  color: #14204a;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
