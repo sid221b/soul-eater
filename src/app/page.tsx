@@ -3,6 +3,7 @@ import { LetterField } from "@/components/LetterField";
 import { GAMES } from "@/games/registry";
 import { NeonDodgePreview } from "@/games/neon-dodge/ui/NeonDodgePreview";
 import { PersonalBest } from "@/games/neon-dodge/ui/PersonalBest";
+import flight from "@/games/neon-dodge/ui/flight.module.css";
 import styles from "./landing.module.css";
 
 /** Optional live extras per game. Games without them still get a full card. */
@@ -11,20 +12,25 @@ const EXTRAS: Record<string, { preview: React.ReactNode; best: React.ReactNode }
 };
 
 export default function HomePage() {
+  const featured = GAMES.find((game) => game.slug === "neon-dodge")!;
   return (
     <main className={styles.page}>
       <LetterField lines={["Got three", "minutes?"]}>
+        <div className={flight.sky} aria-hidden="true" />
         <p className={styles.intro}>
-          Short games that run right in your browser. No account needed, and your scores stay on
-          this device.
+          Pilot a neon interceptor through a swarm of drones. Collect energy, upgrade your ship and survive.
         </p>
-        <a href="#games" className={styles.jump}>
-          See the games
-        </a>
+        <div className={styles.actions}>
+          <Link href={featured.href} className={styles.play}>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2 22 12 4 22Z" fill="currentColor" /></svg>
+            Play {featured.title}
+          </Link>
+          <a href="#games" className={styles.jump}>All games ↓</a>
+        </div>
       </LetterField>
 
       <section id="games" className={styles.games} aria-labelledby="games-title">
-        <h2 id="games-title">Games</h2>
+        <h2 id="games-title">All games</h2>
         <ul className={styles.list}>
           {GAMES.map((game) => (
             <li key={game.slug} className={styles.game}>
@@ -39,7 +45,7 @@ export default function HomePage() {
                 </ul>
                 {EXTRAS[game.slug]?.best}
                 <Link href={game.href} className={styles.play}>
-                  Play {game.title}
+                  Open game →
                 </Link>
               </div>
             </li>

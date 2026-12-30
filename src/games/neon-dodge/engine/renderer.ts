@@ -4,6 +4,7 @@ import type { Arena, Enemy, EnemyKind, SimState, Warning } from "../core/types";
 import { getStats } from "../core/upgrades";
 import type { Effects } from "./effects";
 import { CANVAS_FONT, COLORS } from "./palette";
+import { drawArmor, Interceptor } from "./ships";
 
 const TAU = Math.PI * 2;
 const GRID = 46;
@@ -32,6 +33,7 @@ export class Renderer {
   private background: HTMLCanvasElement | null = null;
   private backgroundKey = "";
   private readonly glows = new Map<string, HTMLCanvasElement>();
+  private readonly interceptor = new Interceptor();
   /** Drives idle animation. Advances with frame time, not simulation time. */
   private clock = 0;
 
@@ -80,7 +82,10 @@ export class Renderer {
     const view = this.viewFor(state.arena);
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    // Replace the frame, retaining transparency over the static orbital backdrop.
+    ctx.globalCompositeOperation = "copy";
     ctx.drawImage(this.getBackground(state.arena), 0, 0);
+    ctx.globalCompositeOperation = "source-over";
 
     const shake = reducedMotion ? 0 : effects.shake * 5;
     const sx = shake * Math.sin(this.clock * 71);
@@ -97,11 +102,16 @@ export class Renderer {
     // Decoration goes down first so it can never cover a hazard.
     this.drawEffects(effects);
     this.drawLabels(effects);
+    const { player } = state;
+    const x = lerp(player.px, player.x, alpha);
+    const y = lerp(player.py, player.y, alpha);
+    this.interceptor.update(player, x, y, state.time, reducedMotion);
+    this.interceptor.drawExhaust(ctx, x, y, getStats(state.levels).hitRadius);
     for (const enemy of state.enemies) this.drawTelegraph(enemy, state.arena, alpha);
     for (const orb of state.orbs) this.drawOrb(orb.x, orb.y, orb.life, state.mode === "training");
     for (const enemy of state.enemies) this.drawEnemy(enemy, state.arena, alpha);
     // The ship stays visible inside a pack, along with its invulnerability ring.
-    this.drawPlayer(state, alpha, reducedMotion);
+    this.drawPlayer(state, x, y, reducedMotion);
     for (const warning of state.warnings) this.drawWarning(warning);
     if (options.resumeCue > 0) this.drawResumeCue(state, options.resumeCue);
   }
@@ -119,8 +129,14 @@ export class Renderer {
     ctx.fillRect(0, 0, background.width, background.height);
     const s = this.ratio * view.scale;
     ctx.setTransform(s, 0, 0, s, this.ratio * view.x, this.ratio * view.y);
-    ctx.fillStyle = COLORS.arena;
-    ctx.fillRect(0, 0, arena.w, arena.h);
+    const { w, h } = arena;
+    ctx.clearRect(0, 0, w, h);
+    const haze = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, Math.hypot(w, h) / 2);
+    haze.addColorStop(0, "#091534c7");
+    haze.addColorStop(.75, "#091032a1");
+    haze.addColorStop(1, "#060a23c9");
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, 0, w, h);
     ctx.lineWidth = 1;
     const drawLine = (x1: number, y1: number, x2: number, y2: number, major: boolean) => {
       ctx.strokeStyle = major ? COLORS.gridMajor : COLORS.grid;
@@ -131,18 +147,41 @@ export class Renderer {
     };
     // Lines are counted from the center so the grid is symmetrical in any arena shape.
     for (let i = 0; i * GRID < arena.w / 2; i++) {
-      for (const x of [arena.w / 2 + i * GRID, arena.w / 2 - i * GRID]) {
+      for (const x of i ? [w / 2 + i * GRID, w / 2 - i * GRID] : [w / 2]) {
         drawLine(x, 0, x, arena.h, i % 4 === 0);
       }
     }
     for (let i = 0; i * GRID < arena.h / 2; i++) {
-      for (const y of [arena.h / 2 + i * GRID, arena.h / 2 - i * GRID]) {
+      for (const y of i ? [h / 2 + i * GRID, h / 2 - i * GRID] : [h / 2]) {
         drawLine(0, y, arena.w, y, i % 4 === 0);
       }
     }
+    // Recessed perimeter rails and illuminated corners.
+    ctx.strokeStyle = "#0b1d43";
+    ctx.lineWidth = 9;
+    ctx.strokeRect(0, 0, w, h);
+    ctx.shadowColor = "#008eff";
+    ctx.shadowBlur = 13 * s;
     ctx.strokeStyle = COLORS.wall;
     ctx.lineWidth = 2;
-    ctx.strokeRect(0, 0, arena.w, arena.h);
+    ctx.strokeRect(0, 0, w, h);
+    ctx.strokeStyle = "#7dfaff";
+    ctx.lineWidth = 3;
+    for (const dx of [-1, 1]) for (const dy of [-1, 1]) {
+      ctx.save();
+      ctx.translate(dx === 1 ? 0 : w, dy === 1 ? 0 : h);
+      ctx.scale(dx, dy);
+      ctx.beginPath();
+      ctx.moveTo(0, 45);
+      ctx.lineTo(0, 0);
+      ctx.lineTo(45, 0);
+      ctx.moveTo(51, 0);
+      ctx.lineTo(59, 0);
+      ctx.moveTo(0, 51);
+      ctx.lineTo(0, 59);
+      ctx.stroke();
+      ctx.restore();
+    }
     this.background = background;
     this.backgroundKey = key;
     return background;
@@ -230,6 +269,15 @@ export class Renderer {
     ctx.lineTo(length + r, r);
     ctx.stroke();
     ctx.setLineDash([]);
+    ctx.globalAlpha = .6;
+    ctx.lineWidth = 2.5;
+    for (let i = 30; i < length - 6; i += 36) {
+      ctx.beginPath();
+      ctx.moveTo(i, -5);
+      ctx.lineTo(i + 6, 0);
+      ctx.lineTo(i, 5);
+      ctx.stroke();
+    }
     ctx.beginPath();
     ctx.moveTo(length + r, -r);
     ctx.lineTo(length + r, r);
@@ -273,7 +321,7 @@ export class Renderer {
     if (enemy.leaving > 0) size = enemy.leaving / LEAVING_TIME;
     const solid = enemy.entering <= 0 && enemy.leaving <= 0;
 
-    if (solid) this.drawGlow(color, x, y, enemy.radius * 2.3, 0.3);
+    if (solid) this.drawGlow(color, x, y, enemy.radius * 2.7, 0.45);
     if (enemy.kind === "drifter" && solid && enemy.stun <= 0) {
       this.drawHeading(enemy, arena, x, y);
     }
@@ -292,12 +340,7 @@ export class Renderer {
     ctx.lineWidth = 2;
     ctx.strokeStyle = solid && enemy.stun <= 0 ? "#ffffff" : color;
     ctx.stroke();
-    if (enemy.kind === "drifter" && solid) {
-      ctx.fillStyle = COLORS.arena;
-      ctx.beginPath();
-      ctx.arc(0, 0, enemy.radius * 0.38, 0, TAU);
-      ctx.fill();
-    }
+    if (solid && enemy.stun <= 0) drawArmor(ctx, enemy);
     if (enemy.kind === "charger" && enemy.state === "windup") {
       const progress = 1 - enemy.stateTime / enemy.stateTotal;
       ctx.fillStyle = "#ffffff";
@@ -334,10 +377,14 @@ export class Renderer {
     const { context: ctx } = this;
     const fading = !permanent && life < ORB.fadeWarning;
     const remaining = fading ? life / ORB.fadeWarning : 1;
-    this.drawGlow(COLORS.orb, x, y, ORB.radius * 2.6, 0.28 * remaining);
-    ctx.fillStyle = COLORS.orb;
+    this.drawGlow(COLORS.orb, x, y, ORB.radius * 3.8, 0.46 * remaining);
+    const shine = ctx.createRadialGradient(x - 2, y - 2, 1, x, y, ORB.radius);
+    shine.addColorStop(0, "#ffffff");
+    shine.addColorStop(.44, COLORS.orb);
+    shine.addColorStop(1, "#00b575");
+    ctx.fillStyle = shine;
     ctx.beginPath();
-    ctx.arc(x, y, ORB.radius * (0.45 + 0.35 * remaining), 0, TAU);
+    ctx.arc(x, y, ORB.radius * (0.5 + 0.5 * remaining), 0, TAU);
     ctx.fill();
     // The outer ring drains as the orb runs out of time.
     ctx.strokeStyle = COLORS.orb;
@@ -347,12 +394,10 @@ export class Renderer {
     ctx.stroke();
   }
 
-  private drawPlayer(state: SimState, alpha: number, reducedMotion: boolean): void {
+  private drawPlayer(state: SimState, x: number, y: number, reducedMotion: boolean): void {
     const { context: ctx } = this;
     const { player } = state;
     const stats = getStats(state.levels);
-    const x = lerp(player.px, player.x, alpha);
-    const y = lerp(player.py, player.y, alpha);
     const r = stats.hitRadius;
 
     ctx.strokeStyle = COLORS.player;
@@ -365,30 +410,10 @@ export class Renderer {
 
     const invulnerable = player.invuln > 0;
     const dim = invulnerable && (reducedMotion || Math.sin(player.invuln * 20) > 0);
-    this.drawGlow(COLORS.player, x, y, r * 2.6, dim ? 0.1 : 0.32);
-    ctx.globalAlpha = dim ? 0.4 : 1;
-    ctx.fillStyle = COLORS.player;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, TAU);
-    ctx.fill();
+    this.drawGlow(COLORS.player, x, y, r * 3.8, dim ? 0.18 : 0.5);
+    ctx.globalAlpha = dim ? 0.55 : 1;
+    this.interceptor.draw(ctx, x, y, r);
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // A notch shows the heading and stays centered at rest.
-    const speed = Math.min(1, Math.hypot(player.vx, player.vy) / stats.speed);
-    const heading = Math.atan2(player.vy, player.vx);
-    ctx.fillStyle = COLORS.arena;
-    ctx.beginPath();
-    ctx.arc(
-      x + Math.cos(heading) * r * 0.42 * speed,
-      y + Math.sin(heading) * r * 0.42 * speed,
-      r * 0.34,
-      0,
-      TAU,
-    );
-    ctx.fill();
 
     if (player.shieldReady) {
       ctx.strokeStyle = COLORS.shield;

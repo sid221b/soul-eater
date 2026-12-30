@@ -1,4 +1,4 @@
-import { PLAYER, TICK_RATE } from "./config";
+import { PLAYER } from "./config";
 import { dashEndPoint } from "./enemies";
 import { chooseUpgrade, createSim, stepSim } from "./simulation";
 import type { Arena, SimState, Vec } from "./types";
@@ -25,7 +25,7 @@ export function createDemoSim(arena: Arena, seed: number): SimState {
   return state;
 }
 
-/** Steers the demo ship behind the title screen. Also used to sanity-check difficulty in tests. */
+/** Steers the landing page preview and sanity-checks difficulty in tests. */
 export function botInput(state: SimState): Vec {
   let best = DIRECTIONS[0]!;
   let bestScore = -Infinity;

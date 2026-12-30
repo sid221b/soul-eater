@@ -38,7 +38,7 @@ export function NeonDodge() {
   const stickKnob = useRef<HTMLDivElement>(null);
 
   const [controller, setController] = useState<GameController | null>(null);
-  const [status, setStatus] = useState<Status>({ name: "demo" });
+  const [status, setStatus] = useState<Status>({ name: "menu" });
   const [activity, setActivity] = useState<RankedMode | "training">("classic");
   const [finished, setFinished] = useState<FinishedRun | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -97,11 +97,17 @@ export function NeonDodge() {
   const showMenu = () => {
     const abandoned = status.name === "paused" ? controller?.currentResult() : null;
     if (abandoned) commitRun(abandoned);
-    controller?.showDemo();
+    controller?.showMenu();
   };
 
   const changeSettings = (next: Settings) =>
     getSaveStore().update((data) => ({ ...data, settings: next }));
+
+  const toggleSound = () => {
+    controller?.unlockSound();
+    changeSettings({ ...settings, sound: !settings.sound });
+    if (live) stage.current?.focus({ preventScroll: true });
+  };
 
   if (unsupported) {
     return (
@@ -113,24 +119,22 @@ export function NeonDodge() {
   }
 
   return (
-    <main className={styles.game} data-live={live}>
-      {!controller || status.name === "demo" ? (
+    <main className={styles.game} data-live={live} data-reduced={reducedMotion}>
+      {!controller || status.name === "menu" ? (
         <div className={styles.hudSpace} />
       ) : (
         <Hud
           controller={controller}
+          endless={activity === "endless"}
           soundOn={settings.sound}
-          onToggleSound={() => {
-            controller.unlockSound();
-            changeSettings({ ...settings, sound: !settings.sound });
-            stage.current?.focus({ preventScroll: true });
-          }}
+          onToggleSound={toggleSound}
           onSkipTutorial={showMenu}
         />
       )}
       <div
         ref={stage}
         className={styles.stage}
+        aria-hidden={status.name === "menu"}
         tabIndex={-1}
         onContextMenu={(event) => live && event.preventDefault()}
       >
@@ -140,9 +144,11 @@ export function NeonDodge() {
         </div>
       </div>
 
-      {status.name === "demo" && (
+      {status.name === "menu" && (
         <TitleScreen
           save={save}
+          reducedMotion={reducedMotion}
+          onToggleSound={toggleSound}
           onPlay={() => start("classic")}
           onEndless={() => start("endless")}
           onTutorial={() => start("training")}

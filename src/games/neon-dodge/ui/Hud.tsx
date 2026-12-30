@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { UPGRADE_INTERVAL } from "../core/config";
+import { UPGRADE_INTERVAL, WIN_SECONDS } from "../core/config";
 import { TUTORIAL_STEPS, type TutorialStep } from "../core/tutorial";
 import type { GameController, Hud as HudValues } from "../engine/controller";
 import { formatScore, formatTime } from "./format";
@@ -10,16 +10,17 @@ import styles from "./neon-dodge.module.css";
 
 interface HudProps {
   controller: GameController;
+  endless: boolean;
   soundOn: boolean;
   onToggleSound: () => void;
   onSkipTutorial: () => void;
 }
 
-export function Hud({ controller, soundOn, onToggleSound, onSkipTutorial }: HudProps) {
+export function Hud({ controller, endless, soundOn, onToggleSound, onSkipTutorial }: HudProps) {
   const hud = useSyncExternalStore(controller.subscribeHud, controller.getHud, controller.getHud);
   return (
     <header className={styles.hud}>
-      {hud.tutorialStep ? <TutorialPanel hud={hud} /> : <RunStats hud={hud} />}
+      {hud.tutorialStep ? <TutorialPanel hud={hud} /> : <RunStats hud={hud} endless={endless} />}
       <div className={styles.hudButtons}>
         {hud.tutorialStep && (
           <button type="button" className={styles.skipButton} onClick={onSkipTutorial}>
@@ -47,14 +48,18 @@ export function Hud({ controller, soundOn, onToggleSound, onSkipTutorial }: HudP
   );
 }
 
-function RunStats({ hud }: { hud: HudValues }) {
+function RunStats({ hud, endless }: { hud: HudValues; endless: boolean }) {
+  const finalStretch = !endless && hud.seconds >= WIN_SECONDS - UPGRADE_INTERVAL;
+  const remaining = finalStretch ? WIN_SECONDS - hud.seconds : hud.nextUpgrade;
   return (
     <div className={styles.stats}>
       <div className={styles.vitals}>
         <p className={styles.health} aria-live="polite">
           <span className={styles.srOnly}>{`Health ${hud.hp} of ${hud.maxHp}`}</span>
           {Array.from({ length: hud.maxHp }, (_, i) => (
-            <span key={i} className={styles.pip} data-full={i < hud.hp} aria-hidden="true" />
+            <svg key={i} className={styles.pip} data-full={i < hud.hp} viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 21 3 12C-2 5 7-1 12 6 17-1 26 5 21 12Z" />
+            </svg>
           ))}
         </p>
         <p className={styles.abilities}>
@@ -68,11 +73,11 @@ function RunStats({ hud }: { hud: HudValues }) {
           {formatTime(hud.seconds)}
         </p>
         <p className={styles.next}>
-          <span className={styles.nextLabel}>Upgrade in </span>
-          {hud.nextUpgrade}s
+          {finalStretch ? "Finish" : "Upgrade"} <span className={styles.nextLabel}>in </span>
+          {remaining}s
         </p>
         <span className={styles.nextTrack} aria-hidden="true">
-          <span style={{ transform: `scaleX(${1 - hud.nextUpgrade / UPGRADE_INTERVAL})` }} />
+          <span style={{ transform: `scaleX(${1 - remaining / UPGRADE_INTERVAL})` }} />
         </span>
       </div>
       <div className={styles.scoreBlock}>

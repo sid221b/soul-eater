@@ -1,5 +1,4 @@
 import { UPGRADE_INTERVAL } from "../core/config";
-import { botInput, createDemoSim } from "../core/bot";
 import type { RankedMode, RunResult, Settings } from "../core/save";
 import { arenaForAspect, chooseUpgrade, createSim, stepSim } from "../core/simulation";
 import { Tutorial, type TutorialStep } from "../core/tutorial";
@@ -15,7 +14,7 @@ import { Renderer } from "./renderer";
 const RESUME_DELAY = 0.7;
 
 export type Status =
-  | { name: "demo" }
+  | { name: "menu" }
   | { name: "running" }
   | { name: "paused" }
   | { name: "upgrade"; offers: UpgradeId[]; levels: UpgradeLevels }
@@ -63,7 +62,7 @@ export interface ControllerElements {
 export class GameController {
   private sim: SimState;
   private tutorial: Tutorial | null = null;
-  private status: Status = { name: "demo" };
+  private status: Status = { name: "menu" };
   private hud: Hud = EMPTY_HUD;
   private readonly hudListeners = new Set<() => void>();
   private resumeTimer = 0;
@@ -94,7 +93,6 @@ export class GameController {
     window.addEventListener("blur", this.pause);
     document.addEventListener("visibilitychange", this.onVisibility);
     this.handleResize();
-    this.showDemo();
   }
 
   destroy(): void {
@@ -118,9 +116,7 @@ export class GameController {
 
   applySettings(settings: Settings, reducedMotion: boolean): void {
     this.sound.configure(settings.sound, settings.volume);
-    if (this.reducedMotion === reducedMotion) return;
     this.reducedMotion = reducedMotion;
-    if (this.status.name === "demo") this.showDemo();
   }
 
   /** Must be called from a click or key press, as browsers require. */
@@ -133,22 +129,19 @@ export class GameController {
     this.sound.preview();
   }
 
-  showDemo(): void {
-    this.begin(this.newDemo(), null, { name: "demo" });
-    if (this.reducedMotion) {
-      // Show a still in place of the moving background.
-      this.loop.stop();
-      this.draw(0);
-    }
+  showMenu(): void {
+    this.loop.stop();
+    this.stick.release();
+    this.setStatus({ name: "menu" });
   }
 
   startRun(mode: RankedMode): void {
-    this.begin(this.newSim(mode), null, { name: "running" });
+    this.begin(this.newSim(mode), null);
   }
 
   startTutorial(): void {
     const sim = this.newSim("training");
-    this.begin(sim, new Tutorial(sim), { name: "running" });
+    this.begin(sim, new Tutorial(sim));
   }
 
   pause = (): void => {
@@ -176,7 +169,7 @@ export class GameController {
 
   /** Result of the current run if it were abandoned now. */
   currentResult(): RunResult | null {
-    if (this.sim.mode === "training" || this.status.name === "demo") return null;
+    if (this.sim.mode === "training" || this.status.name === "menu") return null;
     return this.resultFor("quit");
   }
 
@@ -188,11 +181,7 @@ export class GameController {
     });
   }
 
-  private newDemo(): SimState {
-    return createDemoSim(arenaForAspect(this.renderer.aspect), (Math.random() * 0x7fffffff) | 0);
-  }
-
-  private begin(sim: SimState, tutorial: Tutorial | null, status: Status): void {
+  private begin(sim: SimState, tutorial: Tutorial | null): void {
     this.sim = sim;
     this.tutorial = tutorial;
     this.effects.clear();
@@ -200,9 +189,10 @@ export class GameController {
     this.stick.release();
     this.resumeTimer = 0;
     this.alpha = 1;
-    this.setStatus(status);
+    this.setStatus({ name: "running" });
     this.publishHud();
     this.loop.stop();
+    this.draw(0);
     if (!document.hidden) this.loop.start();
   }
 
@@ -232,9 +222,7 @@ export class GameController {
   }
 
   private frame(seconds: number): void {
-    if (this.status.name === "demo") {
-      this.alpha = this.stepper.advance(seconds, () => this.stepDemo());
-    } else if (this.status.name === "running") {
+    if (this.status.name === "running") {
       if (this.resumeTimer > 0) {
         this.resumeTimer -= seconds;
         this.alpha = 1;
@@ -268,16 +256,6 @@ export class GameController {
       this.setStatus({ name: "ended", result: this.resultFor(phase) });
     }
     return false;
-  }
-
-  private stepDemo(): boolean {
-    const { sim } = this;
-    stepSim(sim, botInput(sim));
-    for (const event of sim.events) this.effects.handle(event, true);
-    sim.events = [];
-    if (sim.phase === "upgrade") chooseUpgrade(sim, sim.offers[0]!);
-    if (sim.phase === "lost") this.sim = this.newDemo();
-    return true;
   }
 
   private readInput(): Vec {
@@ -329,11 +307,7 @@ export class GameController {
   private handleResize(): void {
     const { clientWidth, clientHeight } = this.elements.stage;
     this.renderer.resize(clientWidth, clientHeight);
-    if (this.status.name === "demo") {
-      const arena = arenaForAspect(this.renderer.aspect);
-      if (arena.w !== this.sim.arena.w) return this.showDemo();
-    }
-    this.draw(0);
+    if (this.status.name !== "menu") this.draw(0);
   }
 
   private onKeyDown = (event: KeyboardEvent): void => {
@@ -348,9 +322,6 @@ export class GameController {
     if (document.hidden) {
       this.keyboard.clear();
       this.pause();
-      if (this.status.name === "demo") this.loop.stop();
-    } else if (this.status.name === "demo" && !this.reducedMotion) {
-      this.loop.start();
     }
   };
 }

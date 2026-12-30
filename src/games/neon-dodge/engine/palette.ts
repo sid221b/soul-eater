@@ -1,10 +1,10 @@
 /** Canvas colors. Each hazard also has its own silhouette, so color is never the only cue. */
 export const COLORS = {
-  backdrop: "#060b1a",
-  arena: "#0b1532",
-  grid: "rgba(133, 164, 230, 0.075)",
-  gridMajor: "rgba(133, 164, 230, 0.14)",
-  wall: "#3d5a99",
+  backdrop: "#030819ef",
+  arena: "#0a1230",
+  grid: "rgba(133, 182, 255, 0.068)",
+  gridMajor: "rgba(133, 182, 255, 0.12)",
+  wall: "#478dc1",
   player: "#3df0ff",
   shield: "#c9f7ff",
   orb: "#7dffb2",

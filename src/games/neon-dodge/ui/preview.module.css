@@ -5,6 +5,7 @@
 }
 
 .canvas {
+  background: url("./orbit.webp") center / cover;
   display: block;
   flex: 1;
   width: 100%;

@@ -1,0 +1,49 @@
+/* Keep the ship separate from the sky so neither gets cropped on narrow screens. */
+.sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    linear-gradient(0deg, #050919 0%, transparent 23%),
+    linear-gradient(90deg, #030716ed, #060a21a1 32%, transparent 64%),
+    url("./orbit.webp") center / cover no-repeat #06091c;
+}
+
+.sky::after {
+  content: "";
+  position: absolute;
+  top: 47%;
+  left: 67%;
+  width: min(59%, 108svh);
+  aspect-ratio: 1180 / 800;
+  background: url("./interceptor.svg") center / contain no-repeat;
+  mask-image: linear-gradient(25deg, transparent 12%, black 32%);
+  transform: translate(-50%, -50%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sky:not([data-reduced="true"])::after {
+    animation: cruise 7s ease-in-out infinite;
+  }
+}
+
+@keyframes cruise {
+  0%, 100% { transform: translate(-50%, -50%) rotate(-1deg); }
+  50% { transform: translate(-49%, -52%) rotate(1deg); }
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .sky {
+    background:
+      linear-gradient(0deg, #050919 38%, #050919bd 48%, transparent 73%),
+      url("./orbit.webp") 78% 0 / auto 62% no-repeat #050919;
+  }
+
+  .sky::after {
+    top: 23%;
+    left: 43%;
+    width: min(91%, 49svh);
+  }
+}
