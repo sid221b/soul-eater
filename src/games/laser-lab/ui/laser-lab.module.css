@@ -1,0 +1,665 @@
+/*
+ * Laser Lab — dark laboratory theme with crisp grid lines, neon beam paths
+ * and tactile optical components.
+ */
+.page {
+  --ink: #e8efff;
+  --muted: #8a94b8;
+  --accent: #74e8ff;
+  --accent-dim: #3ba8c0;
+  --beam: #ff7ad1;
+  --beam-glow: #ff7ad155;
+  --wall: #4a5273;
+  --panel: #1a2140;
+  --panel-border: #2d3660;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  min-height: 100svh;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 15% 10%, #1b2149 0%, transparent 42%),
+    radial-gradient(ellipse at 85% 100%, #221842 0%, transparent 50%),
+    linear-gradient(#060a1b, #0a0e24 100%);
+  padding: env(safe-area-inset-top) max(24px, env(safe-area-inset-left))
+    max(20px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-right));
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1200px;
+  margin: 0 auto 10px;
+  gap: 12px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  text-decoration: none;
+  background: none;
+  border: none;
+  font: 600 14px system-ui;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.back:hover {
+  color: var(--accent);
+  background: var(--panel);
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(18px, 2.4vw, 24px);
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  text-align: center;
+  flex: 1;
+}
+.title small {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-weight: 700;
+  margin-right: 8px;
+}
+.titleMark {
+  color: var(--accent);
+  margin-right: 8px;
+  filter: drop-shadow(0 0 8px var(--accent-dim));
+}
+
+.headerSpacer {
+  min-width: 100px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.totalStars,
+.min {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+}
+
+.intro {
+  max-width: 820px;
+  margin: 6px auto 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.notice {
+  max-width: 820px;
+  margin: 0 auto 14px;
+  padding: 10px 14px;
+  background: #3b2a0a;
+  color: #ffd083;
+  border: 1px solid #a07e2f;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 13px;
+}
+
+/* ─── Level select ───────────────────────────────────────────────────── */
+
+.grid {
+  list-style: none;
+  padding: 0;
+  margin: 0 auto;
+  max-width: 1200px;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+
+.card {
+  display: block;
+}
+
+.cardButton {
+  position: relative;
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  overflow: hidden;
+  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+.cardButton:hover:not(:disabled) {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px #0008, 0 0 0 1px var(--accent-dim);
+}
+.cardButton:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.cardButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.cardArt {
+  position: relative;
+  aspect-ratio: 1.2;
+  background: #0b1130;
+  border-bottom: 1px solid var(--panel-border);
+}
+.mini {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.miniBg {
+  fill: #0b1130;
+}
+.miniWall {
+  fill: var(--wall);
+}
+.miniMirror {
+  stroke: var(--accent);
+  stroke-width: 0.12;
+}
+.miniMirrorFixed {
+  stroke: #ffb46a;
+  stroke-width: 0.14;
+}
+.miniEmitter {
+  fill: #ff7a7a;
+}
+.miniTarget {
+  fill: none;
+  stroke: var(--beam);
+  stroke-width: 0.1;
+}
+
+.cardNumber {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  background: #0b1130ee;
+  border-radius: 6px;
+  font: bold 12px var(--mono);
+  color: var(--accent);
+}
+.cardLock {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 6px;
+  background: #0b1130ee;
+  border-radius: 6px;
+  font-style: normal;
+  font-size: 14px;
+}
+
+.cardInfo {
+  padding: 10px 12px 12px;
+}
+.cardInfo strong {
+  display: block;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  margin-bottom: 4px;
+}
+.cardInfo span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.stars {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  display: inline-flex;
+  gap: 1px;
+  font-size: 14px;
+  background: #0b1130ee;
+  padding: 2px 6px;
+  border-radius: 6px;
+  color: #666a85;
+}
+.stars span[data-lit="true"] {
+  color: #ffd45e;
+  text-shadow: 0 0 4px #ffb04577;
+}
+
+.footer {
+  max-width: 820px;
+  margin: 40px auto 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+.footer p {
+  margin: 10px 0 0;
+}
+.resetAll {
+  background: none;
+  border: 1px solid var(--panel-border);
+  color: var(--muted);
+  padding: 8px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+.resetAll:hover {
+  color: #ff9b9b;
+  border-color: #ff9b9b;
+}
+
+/* ─── Puzzle screen ──────────────────────────────────────────────────── */
+
+.hud {
+  display: flex;
+  max-width: 820px;
+  margin: 0 auto 10px;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+}
+.statusCol {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.moves {
+  font-size: 13px;
+  color: var(--muted);
+}
+.moves strong {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 18px;
+  margin-left: 6px;
+}
+.beamStatus {
+  color: var(--muted);
+  font-size: 12px;
+}
+.bestCol {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.bestCol .stars {
+  position: static;
+  background: none;
+  padding: 0;
+}
+.nobest {
+  color: #5f6885;
+}
+
+.stage {
+  display: grid;
+  place-items: center;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 14px;
+  background: linear-gradient(#0b1130, #10194a);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  box-shadow: 0 0 60px #74e8ff10 inset;
+}
+
+.board {
+  width: 100%;
+  max-width: 780px;
+  height: auto;
+  display: block;
+}
+
+.boardBg {
+  fill: #050a1f;
+}
+.gridLine {
+  stroke: #1d2550;
+  stroke-width: 1;
+}
+
+/* Walls */
+.wall {
+  fill: var(--wall);
+  stroke: #6a74a0;
+  stroke-width: 1;
+}
+
+/* Selection */
+.selection {
+  fill: none;
+  stroke: #ffffff44;
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+
+/* Beam */
+.beamGlow {
+  fill: none;
+  stroke: var(--beam);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.35;
+  filter: url(#beamBlur);
+}
+.beamCore {
+  fill: none;
+  stroke: #ffe6f5;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px var(--beam));
+}
+
+/* Emitter */
+.emitterBody {
+  fill: #2a2f55;
+  stroke: #6b73a8;
+  stroke-width: 1.5;
+}
+.emitterLens {
+  fill: var(--beam);
+  filter: drop-shadow(0 0 4px var(--beam));
+}
+.emitterLight {
+  fill: #ffb6e1;
+}
+
+/* Target */
+.target .targetRing,
+.targetHit .targetRing {
+  fill: none;
+  stroke-width: 2;
+}
+.target .targetRing {
+  stroke: var(--accent-dim);
+}
+.target .targetCore {
+  fill: var(--accent-dim);
+}
+.targetHit .targetRing {
+  stroke: #9affe0;
+  filter: drop-shadow(0 0 6px #9affe0);
+}
+.targetHit .targetCore {
+  fill: #ffffff;
+  filter: drop-shadow(0 0 10px #ffffff);
+  animation: pulse 0.8s ease-in-out infinite alternate;
+}
+@keyframes pulse {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.3);
+  }
+}
+
+/* Mirrors */
+.mirror {
+  transition: transform 0.15s;
+  outline: none;
+}
+.mirror:focus-visible .mirrorSocket {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.mirrorSocket {
+  fill: #141a3a;
+  stroke: var(--panel-border);
+  stroke-width: 1;
+}
+.mirrorRotatable .mirrorSocket:hover {
+  fill: #1d2454;
+  stroke: var(--accent);
+}
+.mirrorFixed .mirrorSocket {
+  fill: #1a1430;
+  stroke: #a37a3a;
+  stroke-dasharray: 3 2;
+}
+.mirrorSurface {
+  stroke: var(--accent);
+  stroke-width: 4;
+  filter: drop-shadow(0 0 4px var(--accent));
+}
+.mirrorFixed .mirrorSurface {
+  stroke: #ffb46a;
+  filter: drop-shadow(0 0 4px #ffb46a);
+}
+.mirrorFixedBadge {
+  fill: #ffb46a;
+  filter: drop-shadow(0 0 3px #ffb46a);
+}
+.mirrorSelected .mirrorSocket {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.mirrorHint .mirrorSocket {
+  stroke: #ffd45e;
+  stroke-width: 2.5;
+  animation: hintPulse 1s ease-in-out infinite alternate;
+}
+@keyframes hintPulse {
+  from {
+    filter: drop-shadow(0 0 2px #ffd45e);
+  }
+  to {
+    filter: drop-shadow(0 0 10px #ffd45e);
+  }
+}
+
+/* Controls */
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 14px auto 0;
+  max-width: 820px;
+}
+
+.controlButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 10px 16px;
+  cursor: pointer;
+  font: 600 14px system-ui;
+  transition: border-color 0.15s, color 0.15s;
+}
+.controlButton:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.controlButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.controlButton:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.hintNotice {
+  max-width: 820px;
+  margin: 12px auto 0;
+  padding: 10px 14px;
+  text-align: center;
+  background: #3a2e0a;
+  color: #ffd45e;
+  border: 1px solid #a07e2f;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+/* Keyboard hints */
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 14px 20px;
+  margin: 18px auto 0;
+  max-width: 820px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.keys span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.keys kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  font: 600 11px var(--mono);
+  color: var(--ink);
+}
+
+/* Solved overlay */
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #06091e cc;
+  backdrop-filter: blur(6px);
+  z-index: 10;
+  padding: 20px;
+}
+.overlayPanel {
+  background: linear-gradient(180deg, #171e42, #0e1430);
+  border: 1px solid var(--panel-border);
+  border-radius: 20px;
+  padding: 28px 34px;
+  text-align: center;
+  max-width: 420px;
+  box-shadow: 0 20px 60px #0008, 0 0 0 1px var(--accent-dim);
+}
+.overlayPanel small {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+}
+.overlayPanel h2 {
+  margin: 8px 0 12px;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+.overlayPanel .stars {
+  position: static;
+  background: none;
+  justify-content: center;
+  font-size: 28px;
+  margin: 6px 0 10px;
+}
+.overlayPanel p {
+  color: var(--muted);
+  margin: 6px 0 16px;
+  font-size: 14px;
+}
+.overlayPanel strong {
+  color: var(--accent);
+  font-family: var(--mono);
+}
+.overlayActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.overlayActions button {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  color: var(--ink);
+  padding: 10px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  font: 600 14px system-ui;
+}
+.overlayActions button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.primary {
+  background: var(--accent) !important;
+  color: #04202a !important;
+  border-color: var(--accent) !important;
+}
+.primary:hover {
+  background: #a0f0ff !important;
+}
+
+/* Small screens */
+@media (max-width: 720px) {
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .controls {
+    flex-wrap: wrap;
+  }
+  .keys {
+    display: none;
+  }
+  .header {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .hud {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+  .bestCol {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mirrorHint .mirrorSocket,
+  .targetHit .targetCore {
+    animation: none;
+  }
+}

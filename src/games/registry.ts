@@ -24,4 +24,12 @@ export const GAMES: GameEntry[] = [
       "Bounce across gaps, chain midair jumps and race your fastest ghost. Collect stars to unlock new runner colors.",
     facts: ["10 courses + Infinite mode", "15–40 seconds a run", "Keyboard or touch"],
   },
+  {
+    slug: "laser-lab",
+    href: "/games/laser-lab/",
+    title: "Laser Lab",
+    summary:
+      "Rotate crisp diagonal mirrors to guide the laser from the emitter to the target. Twenty hand-authored puzzles across four difficulty tiers.",
+    facts: ["20 levels", "Undo & hint", "Keyboard or touch"],
+  },
 ];

@@ -28,8 +28,19 @@ To deploy, upload `out/` to any static host. The site expects to be served from 
 - `/`: landing page with links to every game
 - `/games/neon-dodge/`: Neon Dodge
 - `/games/ghost-race/`: Ghost Race
+- `/games/laser-lab/`: Laser Lab
 
 To add a game, create `src/app/games/<slug>/page.tsx` and add an entry to `src/games/registry.ts`.
+
+## Laser Lab
+
+Click, tap or press Enter on a mirror to rotate it between its two diagonal orientations. The laser recomputes immediately after every move. Fixed mirrors (◆, orange) cannot be turned. Reach the target to solve the puzzle. Three stars go to a solve in the minimum number of rotations, two for up to two extras, one for any valid solve.
+
+Twenty hand-authored puzzles progress through four tiers of five. The first teach reflection with one to three movable mirrors; the next add walls that stop beams and force detours; the third add fixed anchors and misleading decoy paths; the last combine every element.
+
+Controls: arrow keys move a cell selection, Enter or Space rotates the focused mirror, `Z` undoes the last rotation, `R` resets the level, `H` highlights the next useful mirror via BFS from the current state (and offers a reset if the current path has gone far off par), and `Esc` returns to level select.
+
+`laser-lab:save:v1` in localStorage holds the furthest unlocked level, per-level best move count and star count, sound and reduced-motion settings, and each unfinished puzzle's mirror orientations plus move count so you can resume mid-solve. Saves are validated field-by-field — invalid entries fall back to defaults, and corrupt data starts a fresh save with a notice. Progress stays in this browser only.
 
 ## Ghost Race
 
