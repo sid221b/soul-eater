@@ -32,4 +32,12 @@ export const GAMES: GameEntry[] = [
       "Rotate mirrors to guide a laser around walls and into the target. Find the shortest path to earn three stars.",
     facts: ["20 puzzles", "Hints and undo", "Keyboard or touch"],
   },
+  {
+    slug: "merge-garden",
+    href: "/games/merge-garden/",
+    title: "Merge Garden",
+    summary:
+      "Pair neighboring plants to grow a tiny garden. Complete goals and fill your plant book before you run out of space.",
+    facts: ["8 plants to discover", "One-step undo", "Keyboard or touch"],
+  },
 ];
