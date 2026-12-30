@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LetterField } from "@/components/LetterField";
 import { GAMES } from "@/games/registry";
 import { GhostRacePreview } from "@/games/ghost-race/Preview";
+import { LaserLabPreview } from "@/games/laser-lab/Preview";
 import { NeonDodgePreview } from "@/games/neon-dodge/ui/NeonDodgePreview";
 import { PersonalBest } from "@/games/neon-dodge/ui/PersonalBest";
 import flight from "@/games/neon-dodge/ui/flight.module.css";
@@ -11,6 +12,7 @@ import styles from "./landing.module.css";
 const EXTRAS: Record<string, { preview: React.ReactNode; best?: React.ReactNode }> = {
   "neon-dodge": { preview: <NeonDodgePreview />, best: <PersonalBest /> },
   "ghost-race": { preview: <GhostRacePreview /> },
+  "laser-lab": { preview: <LaserLabPreview /> },
 };
 
 export default function HomePage() {
