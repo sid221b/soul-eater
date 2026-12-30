@@ -20,7 +20,7 @@ export type Garden = {
 export type Game = {
   current: Garden;
   undo: Garden | null;
-  settings: { motion: boolean; numbers: boolean };
+  settings: { motion: boolean; numbers: boolean; sound: boolean };
 };
 
 export function newGarden(seed: number, previous?: Game): Game {
@@ -45,7 +45,7 @@ export function newGarden(seed: number, previous?: Game): Game {
       rng: seed >>> 0,
     },
     undo: null,
-    settings: previous?.settings ?? { motion: true, numbers: true },
+    settings: previous?.settings ?? { motion: true, numbers: true, sound: true },
   };
 }
 

@@ -8,6 +8,7 @@ import { gameOver, legal, newGarden, play, PLANTS, undo, type Game } from "./gam
 import { Meadow } from "./Meadow";
 import { BookButton, Collection, Dialog, Goals, Instructions, Stats } from "./Panels";
 import { restore, SAVE_KEY } from "./save";
+import { useGardenSound } from "./useGardenSound";
 import s from "./garden.module.css";
 
 const titles = {
@@ -17,6 +18,12 @@ const titles = {
   book: "Plant book",
   over: "Garden complete",
 };
+
+const preferences = [
+  ["sound", "Sound effects"],
+  ["numbers", "Show plant levels"],
+  ["motion", "Plant animations"],
+] as const;
 
 function seed() {
   return Math.floor(Math.random() * 2 ** 32);
@@ -30,6 +37,7 @@ export function MergeGarden() {
   const [selected, setSelected] = useState<number | null>(null);
   const [effect, setEffect] = useState<Effect | null>(null);
   const { current, settings } = game;
+  const sound = useGardenSound(settings.sound);
   const over = gameOver(current.board);
 
   useEffect(() => {
@@ -55,11 +63,12 @@ export function MergeGarden() {
     }
   }, [ready, game]);
 
-  function reset(next: Game) {
+  function reset(action: "undo" | "start") {
+    sound(action);
     setSelected(null);
     setEffect(null);
     setPanel(null);
-    setGame(next);
+    setGame(action === "undo" ? undo(game) : newGarden(seed(), game));
   }
 
   function pick(index: number | null) {
@@ -72,11 +81,22 @@ export function MergeGarden() {
         setGame(turn.game);
         setEffect({ to: index, spawned: turn.spawned, points: turn.points, bonus: turn.bonus });
         setSelected(null);
-        if (gameOver(turn.game.current.board)) setPanel("over");
+        const next = turn.game.current;
+        if (gameOver(next.board)) {
+          sound("over");
+          setPanel("over");
+        } else if (turn.bonus || next.discovered > current.discovered) {
+          sound("reward");
+        } else {
+          sound(turn.points ? "merge" : "move");
+        }
         return;
       }
     }
-    if (current.board[index]) setSelected(index);
+    if (current.board[index]) {
+      sound("select");
+      setSelected(index);
+    }
   }
 
   let hint = "Tap a plant, then a neighboring tile to move or merge.";
@@ -111,7 +131,7 @@ export function MergeGarden() {
           <Goals garden={current}/>
           <BookButton count={current.discovered} open={() => setPanel("book")}/>
           <div className={s.actions}>
-            <button disabled={!game.undo} onClick={() => reset(undo(game))}><Icon name="undo"/>Undo</button>
+            <button disabled={!game.undo} onClick={() => reset("undo")}><Icon name="undo"/>Undo</button>
             <button className={s.primary} disabled={!ready} onClick={() => setPanel("restart")}><Icon name="reset"/>New garden</button>
           </div>
         </div>
@@ -123,9 +143,9 @@ export function MergeGarden() {
           {panel === "book" && <Collection count={current.discovered}/>}
           {panel === "settings" && (
             <>
-              {(["numbers", "motion"] as const).map(key => (
+              {preferences.map(([key, label]) => (
                 <label key={key} className={s.switch}>
-                  {key === "motion" ? "Plant animations" : "Show plant levels"}
+                  {label}
                   <input type="checkbox" checked={settings[key]} onChange={event => setGame({
                     ...game, settings: { ...settings, [key]: event.target.checked },
                   })}/>
@@ -141,9 +161,9 @@ export function MergeGarden() {
                 : "Start over with a fresh board and a score of zero?"} Your best score, plant book and goals will carry over.</p>
               <div className={s.actions}>
                 {panel === "over" && game.undo
-                  ? <button onClick={() => reset(undo(game))}>Undo</button>
+                  ? <button onClick={() => reset("undo")}>Undo</button>
                   : <button onClick={() => setPanel(null)}>Cancel</button>}
-                <button className={s.primary} onClick={() => reset(newGarden(seed(), game))}>New garden</button>
+                <button className={s.primary} onClick={() => reset("start")}>New garden</button>
               </div>
             </>
           )}

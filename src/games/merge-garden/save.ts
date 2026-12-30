@@ -25,6 +25,8 @@ export function restore(raw: string | null): Game | null {
     const data: Game = JSON.parse(raw);
     if (valid(data.current) && (data.undo === null || valid(data.undo)) &&
         typeof data.settings?.motion === "boolean" && typeof data.settings.numbers === "boolean") {
+      // Earlier v1 saves predate the sound toggle.
+      if (typeof data.settings.sound !== "boolean") data.settings.sound = true;
       return data;
     }
   } catch {

@@ -118,10 +118,17 @@ describe("garden goals and persistence", () => {
     expect(fresh.undo).toBeNull();
   });
 
+  it("keeps the board and undo history when loading a save from before sound effects", () => {
+    const game = play(pair(3), 12, 13)!.game;
+    const legacy = JSON.stringify({ ...game, settings: { motion: true, numbers: true } });
+    expect(restore(legacy)).toStrictEqual(game);
+    expect(game.settings.sound).toBe(true);
+  });
+
   it("restores every field, undoes only one turn and exactly replays the random spawn", () => {
     const first = play(newGarden(0xffffffff), 0, 5)!.game;
     const turn = play(first, 8, 9)!;
-    turn.game.settings = { numbers: false, motion: false };
+    turn.game.settings = { numbers: false, motion: false, sound: false };
     const saved = JSON.stringify(turn.game);
     const loaded = restore(saved)!;
     expect(loaded).toStrictEqual(turn.game);
