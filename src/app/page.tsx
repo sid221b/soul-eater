@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { LetterField } from "@/components/LetterField";
 import { GAMES } from "@/games/registry";
+import { GhostRacePreview } from "@/games/ghost-race/Preview";
 import { NeonDodgePreview } from "@/games/neon-dodge/ui/NeonDodgePreview";
 import { PersonalBest } from "@/games/neon-dodge/ui/PersonalBest";
 import flight from "@/games/neon-dodge/ui/flight.module.css";
 import styles from "./landing.module.css";
 
 /** Optional live extras per game. Games without them still get a full card. */
-const EXTRAS: Record<string, { preview: React.ReactNode; best: React.ReactNode }> = {
+const EXTRAS: Record<string, { preview: React.ReactNode; best?: React.ReactNode }> = {
   "neon-dodge": { preview: <NeonDodgePreview />, best: <PersonalBest /> },
+  "ghost-race": { preview: <GhostRacePreview /> },
 };
 
 export default function HomePage() {

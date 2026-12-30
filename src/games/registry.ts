@@ -16,4 +16,12 @@ export const GAMES: GameEntry[] = [
       "Stay alive for three minutes while the arena fills up. Grab orbs, pick an upgrade every 20 seconds, and never stop moving.",
     facts: ["3 minutes a run", "Keyboard or touch", "Endless mode to unlock"],
   },
+  {
+    slug: "ghost-race",
+    href: "/games/ghost-race/",
+    title: "Ghost Race",
+    summary:
+      "Bounce across gaps, chain midair jumps and race your fastest ghost. Collect stars to unlock new runner colors.",
+    facts: ["10 courses + Infinite mode", "15–40 seconds a run", "Keyboard or touch"],
+  },
 ];

@@ -27,8 +27,21 @@ To deploy, upload `out/` to any static host. The site expects to be served from 
 
 - `/`: landing page with links to every game
 - `/games/neon-dodge/`: Neon Dodge
+- `/games/ghost-race/`: Ghost Race
 
 To add a game, create `src/app/games/<slug>/page.tsx` and add an entry to `src/games/registry.ts`.
+
+## Ghost Race
+
+Run right, jump over spikes and gaps, and reach the checkered flag. Finish the ten handcrafted levels in order to unlock Infinite mode. Use A/D or the left/right arrows to move, Space/W/Up to jump, R to restart and Escape to pause. Touch controls support holding a direction while jumping. After a fall or restart, the timer waits for fresh input.
+
+Run onto green spring pads for an automatic launch. Jump into pink rings and press jump again inside the ring to cross wider gaps. Each course has three optional stars. Your best single-run star count on each handcrafted level counts toward new colors in the Runner menu, independently of your fastest ghost.
+
+From level 11 onward, each finish unlocks another course. Its number seeds the layout, scenery and weather, so retries are consistent. Before offering a layout, the game simulates a full-speed three-star run with the actual physics. Difficulty increases every five levels up to tier six. Every fifth Infinite course is a Lunar Trial: jump from the blue strips for a low-gravity arc. Completing each group of ten levels unlocks a Prism runner color, starting at level 10.
+
+The game simulates at 120 Hz. It records a pose every four ticks plus the finish, and interpolates the best run against the same clock. Pauses and countdowns do not advance either runner. Ghosts never interact with the world.
+
+`ghost-race:v1` in localStorage holds unlocks, star records, runner color, personal bests, ghost visibility, sound and compatible best-run trajectories. All ten campaign records are retained. Infinite mode keeps the highest unlocked level and offers the five most recently unlocked completed courses for replay. A run over two minutes can still set a best time but won't store a replay. Saves are capped at 1,200,000 characters; if storage is tight the game retries without ghosts. Unfinished attempts aren't restored.
 
 ## Neon Dodge
 
